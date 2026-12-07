@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наш семейный Тайный Санта 🎄</title>
+<style>
+  :root {
+    --bg1: #0b1220;
+    --bg2: #13233d;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.12);
+    --text: #eaf2ff;
+    --muted: #9fb3d1;
+    --accent: #ff5a5f;
+    --accent2: #35d07f;
+    --gold: #ffd166;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+    color: var(--text);
+    background:
+      linear-gradient(rgba(11,18,32,0.72), rgba(11,18,32,0.82)),
+      url("background.jpg") center / cover fixed no-repeat;
+    background-color: #0b1220;
+    padding: 24px 16px 64px;
+  }
+  .container { max-width: 980px; margin: 0 auto; }
+
+  .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .snow span {
+    position: absolute; top: -10px; color: #fff; opacity: .8;
+    animation: fall linear infinite;
+  }
+  @keyframes fall {
+    to { transform: translateY(105vh) rotate(360deg); }
+  }
+
+  header { text-align: center; position: relative; z-index: 1; margin-bottom: 28px; }
+  h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    margin: 0 0 8px;
+    background: linear-gradient(90deg, #fff, var(--gold), #fff);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    text-shadow: 0 0 30px rgba(255,209,102,.25);
+  }
+  .subtitle { color: var(--muted); margin: 0; font-size: 1.05rem; }
+
+  .gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin: 28px 0;
+    position: relative; z-index: 1;
+  }
+  .photo {
+    min-height: 240px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #223a5e, #3a2a55);
+    border: 1px solid var(--card-border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    font-size: .9rem;
+    text-align: center;
+    padding: 8px;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0,0,0,.25);
+  }
+  .photo img { width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 10px; }
+
+  .links-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 24px;
+    backdrop-filter: blur(8px);
+    position: relative; z-index: 1;
+    margin-top: 12px;
+  }
+  .links-card h2 { margin: 0 0 6px; font-size: 1.4rem; }
+  .links-card p { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
+
+  .people {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .person {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+    transition: transform .15s, border-color .2s;
+  }
+  .person:hover { transform: translateY(-3px); border-color: rgba(255,209,102,.4); }
+  .person .name {
+    font-weight: 700; font-size: 1.1rem;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .person .name .avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #ff8a5c);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .95rem; font-weight: 700; color: #fff;
+  }
+  .santa-button {
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #0b1220;
+    background: linear-gradient(135deg, var(--gold), #ffb703);
+    box-shadow: 0 6px 20px rgba(255,183,3,.35);
+    transition: transform .1s, box-shadow .2s, filter .2s;
+  }
+  .santa-button:hover { filter: brightness(1.05); box-shadow: 0 8px 26px rgba(255,183,3,.5); }
+  .santa-button:active { transform: scale(.98); }
+  .santa-button.disabled {
+    background: rgba(255,255,255,0.08);
+    color: var(--muted);
+    box-shadow: none;
+    pointer-events: none;
+    cursor: not-allowed;
+    font-weight: 600;
+  }
+
+  /* ===== Кнопка музыки ===== */
+  .music-btn {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 10;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--gold), #ffb703);
+    color: #0b1220;
+    font-weight: 700;
+    font-size: .95rem;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    transition: transform .1s, filter .2s;
+  }
+  .music-btn:hover { filter: brightness(1.06); }
+  .music-btn:active { transform: scale(.97); }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: .85rem;
+    margin-top: 36px; position: relative; z-index: 1;
+  }
+  .heart { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<div class="container">
+  <header>
+    <h1>🎄 Наш семейный Тайный Санта</h1>
+    <p class="subtitle">Тепло, уют и немного волшебства. Давайте посмотрим наши главные достижения за год</p>
+  </header>
+
+  <!-- ===== ГАЛЕРЕЯ: 4 фото ===== -->
+  <section class="gallery" aria-label="Семейные фотографии">
+    <div class="photo"><img src="foto1.jpg" alt="Семейное фото 1"></div>
+    <div class="photo"><img src="foto2.jpg" alt="Семейное фото 2"></div>
+    <div class="photo"><img src="foto3.jpg" alt="Семейное фото 3"></div>
+    <div class="photo"><img src="foto4.jpg" alt="Семейное фото 4"></div>
+  </section>
+
+  <!-- ===== ССЫЛКИ УЧАСТНИКОВ ===== -->
+  <section class="links-card">
+    <h2>🎁 Узнай, кому ты даришь</h2>
+    <p>Найди своё имя и нажми на кнопку. Ссылка откроется на защищённой странице сервиса жеребьёвки — там будет только твой получатель.</p>
+
+    <div class="people" id="people">
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0JvQtdC90LAiLCJyIjoi0J_QvtC70LjQvdCwIiwidyI6IiJ9">
+        <div class="name"><span class="avatar">Л</span> Лена, блеск в глазах и смех!
+В Новый год ты круче всех.
+Пусть шампанское игристо,
+А подарков — штук по триста!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0KHRgtCw0YEiLCJyIjoi0JDQvdC00YDQtdC5IiwidyI6IiJ9">
+        <div class="name"><span class="avatar">С</span> Стас, не кисни, выше нос —
+В Новый год тебе принёс
+Дед Мороз мешок удачи,
+Море драйва и отдачи!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0J7Qu9C10LMiLCJyIjoi0JvQtdC90LAiLCJ3IjoiIn0">
+        <div class="name"><span class="avatar">О</span> Олег, ты супер-малышок —
+В Новый год держи мешок:
+Там конфеты, там игрушки,
+Смех, веселье и хлопушки!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0JDQvdC00YDQtdC5IiwiciI6ItCi0LDQvdGPINCcIiwidyI6IiJ9">
+        <div class="name"><span class="avatar">А</span> Андрей, ты шустрый пацанёнок —
+В Новый год ты, как ребёнок:
+Ждёшь подарков и чудес,
+Ёлка светит до небес!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0JzQsNGI0LAiLCJyIjoi0K7RgNCwIiwidyI6IiJ9">
+        <div class="name"><span class="avatar">М</span> Маша, милая, смотри:
+Ёлка светится, гори!
+Ты красива, словно фея,
+С Новым годом! Не робей-ка!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0J3QuNC90LAiLCJyIjoi0JzQsNGI0LAiLCJ3IjoiIn0">
+        <div class="name"><span class="avatar">Н</span> Нина, ты как мандарин:
+Сладко, ярко, без грустин.
+Пусть мечты, как конфетти,
+Всё исполнятся — лови!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0K7RgNCwIiwiciI6ItCk0JXQtNGPIiwidyI6IiJ9">
+        <div class="name"><span class="avatar">Ю</span> Юра, ты не будь букой,
+Попади в наш хоровод!
+С Новым годом, дорогой,
+Пусть тебе во всём везёт!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0KTQldC00Y8iLCJyIjoi0J7Qu9C10LMiLCJ3IjoiIn0">
+        <div class="name"><span class="avatar">Ф</span> Федя, парень хоть куда —
+В Новый год тебе звезда:
+Смеха, драйва и успеха,
+И в делах — всегда потеха!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0J_QvtC70LjQvdCwIiwiciI6ItCh0YLQsNGBIiwidyI6IiJ9">
+        <div class="name"><span class="avatar">П</span> Полина, как картина,
+Красива и нежна!
+Пусть в Новый год, как на экране,
+Свершится всё сполна!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0KLQsNC90Y8g0KEiLCJyIjoi0J3QuNC90LAiLCJ3IjoiIn0">
+        <div class="name"><span class="avatar">Т</span> Тане-маме — не грустить,
+Все подарки — ей дарить!
+Мама — фея, мама — свет,
+Лучше мамы в мире нет!</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+
+      <div class="person" data-link="https://moycalc.ru/prochee/tajnyj-santa#s=eyJ2IjoxLCJlIjoi0J3QvtCy0L7Qs9C-0LTQvdC40Lkg0KLQsNC50L3Ri9C5INCh0LDQvdGC0LAiLCJiIjoiMcKgNTAwIOKCvSIsImQiOiIiLCJnIjoi0KLQsNC90Y8g0JwiLCJyIjoi0KLQsNC90Y8g0KEiLCJ3IjoiIn0">
+        <div class="name"><span class="avatar">Т</span> Таня, Танечка-душа!
+Ты сегодня хороша!
+Пусть под ёлкой в Новый год
+Чудо для тебя сверкнёт</div>
+        <a class="santa-button" href="#" target="_blank" rel="noopener">Узнать получателя 🎁</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Сделано с <span class="heart">♥</span> для нашей семьи · <span id="year"></span>
+  </footer>
+</div>
+
+<!-- ===== МУЗЫКА ===== -->
+<audio id="bgMusic" loop>
+  <source src="music.mp3" type="audio/mpeg">
+</audio>
+<button id="musicBtn" class="music-btn" aria-label="Включить музыку">🔇 Включить музыку</button>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  (function makeSnow() {
+    const box = document.getElementById('snow');
+    const chars = ['❄', '❅', '❆', '•'];
+    const count = 40;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.textContent = chars[Math.floor(Math.random() * chars.length)];
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.fontSize = (8 + Math.random() * 14) + 'px';
+      s.style.animationDuration = (6 + Math.random() * 10) + 's';
+      s.style.animationDelay = (-Math.random() * 10) + 's';
+      s.style.opacity = 0.3 + Math.random() * 0.6;
+      box.appendChild(s);
+    }
+  })();
+
+  (function wireLinks() {
+    document.querySelectorAll('.person').forEach(person => {
+      const link = person.getAttribute('data-link')?.trim();
+      const btn = person.querySelector('.santa-button');
+      if (link) {
+        btn.href = link;
+      } else {
+        btn.href = '#';
+        btn.classList.add('disabled');
+        btn.textContent = 'Ссылка скоро появится';
+      }
+    });
+  })();
+
+  // ===== Музыка =====
+  (function music() {
+    const audio = document.getElementById('bgMusic');
+    const btn = document.getElementById('musicBtn');
+    if (!audio || !btn) return;
+
+    // Тихая фоновая громкость (0..1). Можно поменять на 0.2–0.4
+    audio.volume = 0.3;
+
+    btn.addEventListener('click', () => {
+      if (audio.paused) {
+        audio.play().then(() => {
+          btn.textContent = '🔊 Выключить музыку';
+        }).catch(() => {
+          btn.textContent = '⚠️ Не удалось включить';
+        });
+      } else {
+        audio.pause();
+        btn.textContent = '🔇 Включить музыку';
+      }
+    });
+  })();
+</script>
+</body>
+</html>
